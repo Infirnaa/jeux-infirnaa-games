@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jeux-Infirnaa-Games | Studio de jeux indépendant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:     #04101f;
+      --deep:     #071a30;
+      --mid:      #0a2a50;
+      --blue:     #1565c0;
+      --sky:      #29b6f6;
+      --cyan:     #00e5ff;
+      --green:    #00e676;
+      --green2:   #69f0ae;
+      --white:    #e8f4fd;
+      --muted:    #7ecbea;
+      --card-bg:  rgba(10,42,80,0.55);
+      --glow-b:   0 0 18px rgba(41,182,246,0.45);
+      --glow-g:   0 0 18px rgba(0,230,118,0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ─── STARFIELD ─── */
+    #stars {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 20% 30%, #071a3088 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, #0a2a5044 0%, transparent 55%),
+                  var(--navy);
+    }
+    #stars::before, #stars::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 40%, rgba(41,182,246,0.6) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 45% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 55%, rgba(0,229,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 25%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 70%, rgba(0,230,118,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5%  80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 90%, rgba(41,182,246,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 92% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 70%, rgba(255,255,255,0.3) 0%, transparent 100%);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+    #stars::after {
+      background-image:
+        radial-gradient(1px 1px at 18% 60%, rgba(0,229,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 38% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 55% 85%, rgba(0,230,118,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 45%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 82% 5%,  rgba(41,182,246,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 95% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 3%  35%, rgba(0,229,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 65% 10%, rgba(255,255,255,0.5) 0%, transparent 100%);
+      animation-delay: 3s;
+    }
+    @keyframes twinkle { from { opacity: 0.6; } to { opacity: 1; } }
+
+    /* ─── LAYOUT ─── */
+    section, header, footer {
+      position: relative; z-index: 1;
+    }
+
+    /* ─── LANGUAGE TOGGLE ─── */
+    #lang-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: flex-end; align-items: center;
+      padding: 12px 32px;
+      background: rgba(4,16,31,0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(41,182,246,0.15);
+    }
+    .lang-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem; letter-spacing: 2px;
+      padding: 6px 18px; border-radius: 20px; cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid var(--sky);
+      background: transparent; color: var(--sky);
+      margin-left: 10px;
+    }
+    .lang-btn.active {
+      background: var(--sky); color: var(--navy);
+      box-shadow: var(--glow-b);
+    }
+    .lang-btn:hover:not(.active) { background: rgba(41,182,246,0.15); }
+
+    /* hide/show language content */
+    .fr-text { display: block; }
+    .en-text { display: none; }
+    body.en .fr-text { display: none; }
+    body.en .en-text { display: block; }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 60px;
+    }
+    .logo-wrap {
+      margin-bottom: 32px;
+      animation: floatLogo 4s ease-in-out infinite;
+    }
+    @keyframes floatLogo {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+    .logo-icon {
+      width: 96px; height: 96px;
+      border: 2px solid var(--cyan);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem;
+      box-shadow: var(--glow-b), inset 0 0 30px rgba(0,229,255,0.08);
+      margin: 0 auto 20px;
+      background: radial-gradient(circle, rgba(21,101,192,0.3), transparent 70%);
+    }
+    .studio-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, var(--sky), var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+    }
+    .hero-tagline {
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 6px;
+      font-weight: 300;
+    }
+    .hero-headline {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 40px 0 24px;
+      max-width: 900px;
+    }
+    .hero-headline .accent-blue { color: var(--cyan); }
+    .hero-headline .accent-green { color: var(--green); }
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.7;
+      margin: 0 auto 48px;
+      font-weight: 300;
+    }
+    .cta-group { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem; letter-spacing: 2px;
+      padding: 14px 36px; border-radius: 4px;
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: var(--glow-b);
+      transition: all 0.3s; text-decoration: none;
+      text-transform: uppercase;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(41,182,246,0.6); }
+    .btn-outline {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem; letter-spacing: 2px;
+      padding: 14px 36px; border-radius: 4px;
+      background: transparent;
+      color: var(--green); border: 1px solid var(--green); cursor: pointer;
+      box-shadow: var(--glow-g);
+      transition: all 0.3s; text-decoration: none;
+      text-transform: uppercase;
+    }
+    .btn-outline:hover { background: rgba(0,230,118,0.1); transform: translateY(-2px); }
+
+    /* scroll indicator */
+    .scroll-hint {
+      margin-top: 64px;
+      display: flex; flex-direction: column; align-items: center;
+      color: var(--muted); font-size: 0.75rem; letter-spacing: 2px;
+      text-transform: uppercase; animation: fadeUp 2s ease-in-out infinite alternate;
+    }
+    .scroll-hint::before {
+      content: ''; display: block;
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--sky));
+      margin-bottom: 10px;
+    }
+    @keyframes fadeUp { from { opacity: 0.3; } to { opacity: 1; } }
+
+    /* ─── SECTION SHARED ─── */
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px;
+    }
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--green); margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 24px;
+    }
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      margin-bottom: 40px;
+      border-radius: 2px;
+    }
+
+    /* ─── GAME SECTION ─── */
+    #game { background: linear-gradient(180deg, var(--navy) 0%, var(--deep) 100%); }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px; align-items: center;
+    }
+    @media (max-width: 768px) { .game-grid { grid-template-columns: 1fr; } }
+
+    .game-mockup {
+      position: relative;
+      border: 1px solid rgba(41,182,246,0.3);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-bg);
+      aspect-ratio: 16/10;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--glow-b);
+    }
+    .game-mockup-inner {
+      text-align: center; padding: 32px;
+    }
+    .game-mockup .icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+    .game-mockup-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem; color: var(--cyan); margin-bottom: 8px;
+    }
+    .game-mockup-sub { font-size: 0.85rem; color: var(--muted); }
+
+    /* pulse ring on mockup */
+    .game-mockup::after {
+      content: ''; position: absolute; inset: -2px;
+      border-radius: 13px;
+      border: 2px solid var(--cyan);
+      animation: pulseBorder 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulseBorder {
+      0%,100% { opacity: 0.2; }
+      50%      { opacity: 0.7; }
+    }
+
+    .game-text p {
+      color: var(--muted); line-height: 1.8;
+      font-size: 1.05rem; font-weight: 300;
+      margin-bottom: 20px;
+    }
+    .feature-pills {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;
+    }
+    .pill {
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 0.8rem; letter-spacing: 1px;
+      border: 1px solid rgba(0,229,255,0.4);
+      color: var(--cyan);
+      background: rgba(0,229,255,0.06);
+    }
+    .pill.green {
+      border-color: rgba(0,230,118,0.4);
+      color: var(--green);
+      background: rgba(0,230,118,0.06);
+    }
+
+    /* ─── STUDIO SECTION ─── */
+    #studio { background: var(--navy); }
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px; margin-top: 56px;
+    }
+    @media (max-width: 900px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    .studio-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(41,182,246,0.15);
+      border-radius: 12px; padding: 36px 28px;
+      transition: all 0.35s;
+      position: relative; overflow: hidden;
+    }
+    .studio-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.35s;
+    }
+    .studio-card:hover { transform: translateY(-6px); border-color: rgba(41,182,246,0.4); box-shadow: var(--glow-b); }
+    .studio-card:hover::before { transform: scaleX(1); }
+
+    .card-icon { font-size: 2.2rem; margin-bottom: 18px; }
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem; color: var(--cyan); margin-bottom: 14px;
+    }
+    .card-body { color: var(--muted); font-size: 0.95rem; line-height: 1.75; font-weight: 300; }
+
+    .studio-intro {
+      font-size: 1.1rem; color: var(--muted);
+      line-height: 1.8; font-weight: 300;
+      max-width: 700px;
+    }
+    .studio-intro .highlight { color: var(--cyan); font-weight: 600; }
+    .studio-intro .highlight-green { color: var(--green); font-weight: 600; }
+
+    /* ─── TEAM SECTION ─── */
+    #team { background: linear-gradient(180deg, var(--navy), var(--deep)); }
+    .team-card {
+      max-width: 500px; margin: 48px auto 0;
+      background: var(--card-bg);
+      border: 1px solid rgba(0,230,118,0.25);
+      border-radius: 16px; padding: 48px 40px;
+      text-align: center;
+      box-shadow: var(--glow-g);
+    }
+    .team-avatar {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem; margin: 0 auto 24px;
+      border: 3px solid var(--green);
+      box-shadow: var(--glow-g);
+    }
+    .team-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem; color: var(--white); margin-bottom: 8px;
+    }
+    .team-role { color: var(--green); font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px; }
+    .team-bio { color: var(--muted); line-height: 1.8; font-size: 0.95rem; font-weight: 300; }
+    .badge-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .badge {
+      padding: 5px 14px; border-radius: 20px; font-size: 0.75rem;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .badge-blue { background: rgba(41,182,246,0.15); color: var(--sky); border: 1px solid rgba(41,182,246,0.3); }
+    .badge-green { background: rgba(0,230,118,0.12); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+
+    /* ─── CONTACT / CTA STRIP ─── */
+    #contact {
+      background: linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
+      border-top: 1px solid rgba(41,182,246,0.15);
+    }
+    .contact-inner {
+      max-width: 700px; margin: 0 auto;
+      padding: 100px 24px;
+      text-align: center;
+    }
+    .contact-inner .section-title { margin-bottom: 16px; }
+    .contact-inner p { color: var(--muted); line-height: 1.8; margin-bottom: 40px; font-size: 1.05rem; }
+    .contact-url {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem; letter-spacing: 2px;
+      color: var(--cyan); text-decoration: none;
+      border-bottom: 1px solid var(--cyan);
+      padding-bottom: 4px;
+      transition: color 0.3s;
+    }
+    .contact-url:hover { color: var(--green); border-color: var(--green); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy);
+      border-top: 1px solid rgba(41,182,246,0.1);
+      padding: 32px 24px;
+      text-align: center;
+      color: rgba(126,203,234,0.4);
+      font-size: 0.8rem; letter-spacing: 1px;
+    }
+    footer span { color: var(--green2); }
+
+    /* ─── FADE-IN ON SCROLL ─── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div id="stars"></div>
+
+<!-- Language Bar -->
+<div id="lang-bar">
+  <button class="lang-btn active" onclick="setLang('fr')" id="btn-fr">FR</button>
+  <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<header id="hero">
+  <div class="logo-wrap">
+    <div class="logo-icon">🎮</div>
+    <div class="studio-name">Jeux-Infirnaa-Games</div>
+    <div class="hero-tagline">
+      <span class="fr-text">Studio de jeux indépendant · Infirmier &amp; Développeur</span>
+      <span class="en-text">Indie Game Studio · Nurse &amp; Developer</span>
+    </div>
+  </div>
+
+  <h1 class="hero-headline">
+    <span class="fr-text">
+      Le <span class="accent-blue">soin</span> devient<br>une <span class="accent-green">aventure</span>
+    </span>
+    <span class="en-text">
+      <span class="accent-blue">Care</span> becomes<br>an <span class="accent-green">adventure</span>
+    </span>
+  </h1>
+
+  <p class="hero-desc">
+    <span class="fr-text">
+      Découvrez le monde des soins infirmiers à travers des jeux interactifs et immersifs — conçus pour éduquer, divertir et inspirer tout le monde.
+    </span>
+    <span class="en-text">
+      Discover the world of nursing through interactive, immersive games — designed to educate, entertain, and inspire everyone.
+    </span>
+  </p>
+
+  <div class="cta-group">
+    <a href="#game" class="btn-primary">
+      <span class="fr-text">Découvrir le jeu</span>
+      <span class="en-text">Discover the game</span>
+    </a>
+    <a href="#studio" class="btn-outline">
+      <span class="fr-text">Notre studio</span>
+      <span class="en-text">Our studio</span>
+    </a>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="fr-text">Défiler</span>
+    <span class="en-text">Scroll</span>
+  </div>
+</header>
+
+<!-- ══════════════ GAME ══════════════ -->
+<section id="game">
+  <div class="section-inner">
+    <div class="game-grid">
+
+      <div class="game-text reveal">
+        <p class="section-label">
+          <span class="fr-text">Notre premier jeu</span>
+          <span class="en-text">Our first game</span>
+        </p>
+        <h2 class="section-title">
+          <span class="fr-text">Infirmier<br><span style="color:var(--cyan)">Simulator</span></span>
+          <span class="en-text">Nurse<br><span style="color:var(--cyan)">Simulator</span></span>
+        </h2>
+        <div class="divider"></div>
+
+        <p class="fr-text">
+          Vous êtes de garde. Une patiente se plaint de douleur, une alarme retentit, et votre équipe a besoin de vous. Infirmier Simulator plonge les joueurs au cœur d'un service hospitalier, où chaque décision compte et chaque geste peut changer une vie.
+        </p>
+        <p class="en-text">
+          You're on shift. A patient is in pain, an alarm is going off, and your team needs you. Nurse Simulator immerses players at the heart of a hospital ward, where every decision matters and every action can change a life.
+        </p>
+
+        <p class="fr-text">
+          Ce jeu de simulation éducatif et captivant s'adresse à tous — des enfants curieux de découvrir un métier noble, aux étudiants en santé qui souhaitent s'entraîner, en passant par les adultes et familles qui veulent comprendre et apprécier le travail quotidien des infirmières et infirmiers. Aucune expérience médicale n'est requise : juste de la curiosité et de l'empathie.
+        </p>
+        <p class="en-text">
+          This engaging educational simulation is for everyone — from children curious about a noble profession, to nursing students looking to practice, to adults and families who want to understand and appreciate what nurses do every single day. No medical knowledge required: just curiosity and empathy.
+        </p>
+
+        <div class="feature-pills">
+          <span class="pill fr-text">🏥 Simulation réaliste</span>
+          <span class="pill en-text">🏥 Realistic simulation</span>
+          <span class="pill fr-text">👨‍👩‍👧 Tout public</span>
+          <span class="pill en-text">👨‍👩‍👧 All ages</span>
+          <span class="pill green fr-text">🌍 FR &amp; EN</span>
+          <span class="pill green en-text">🌍 FR &amp; EN</span>
+          <span class="pill fr-text">📚 Éducatif</span>
+          <span class="pill en-text">📚 Educational</span>
+          <span class="pill green fr-text">❤️ Soins infirmiers</span>
+          <span class="pill green en-text">❤️ Nursing care</span>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:0.2s">
+        <div class="game-mockup">
+          <div class="game-mockup-inner">
+            <span class="icon">🏥</span>
+            <div class="game-mockup-title fr-text">Infirmier Simulator</div>
+            <div class="game-mockup-title en-text">Nurse Simulator</div>
+            <div class="game-mockup-sub fr-text">Remplacez cette zone par une capture d'écran du jeu</div>
+            <div class="game-mockup-sub en-text">Replace this area with a game screenshot</div>
+          </div>
+        </div>
+        <!-- Replace the div above with:
+          <img src="images/game-screenshot.jpg" alt="Nurse Simulator" style="width:100%;border-radius:12px;box-shadow:0 0 30px rgba(41,182,246,0.3)"/>
+        -->
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ STUDIO ══════════════ -->
+<section id="studio">
+  <div class="section-inner">
+    <p class="section-label reveal">
+      <span class="fr-text">À propos</span>
+      <span class="en-text">About us</span>
+    </p>
+    <h2 class="section-title reveal">
+      <span class="fr-text">Notre <span style="color:var(--green)">histoire</span></span>
+      <span class="en-text">Our <span style="color:var(--green)">story</span></span>
+    </h2>
+    <div class="divider reveal"></div>
+
+    <p class="studio-intro reveal">
+      <span class="fr-text">
+        <span class="highlight">Jeux-Infirnaa-Games</span> est né d'une conviction simple mais puissante : les infirmières et infirmiers sont des héros du quotidien, et le grand public mérite de comprendre leur réalité. Fondé par un <span class="highlight-green">infirmier passionné qui est aussi développeur full-stack</span>, notre studio fusionne deux mondes rarement associés — la médecine de première ligne et le développement de jeux vidéo — pour créer des expériences interactives qui changent les perspectives.
+      </span>
+      <span class="en-text">
+        <span class="highlight">Jeux-Infirnaa-Games</span> was born from a simple but powerful conviction: nurses are everyday heroes, and the general public deserves to understand their reality. Founded by a <span class="highlight-green">passionate nurse who is also a full-stack developer</span>, our studio merges two rarely combined worlds — frontline medicine and video game development — to create interactive experiences that change perspectives.
+      </span>
+    </p>
+
+    <div class="studio-grid">
+      <div class="studio-card reveal">
+        <div class="card-icon">🌱</div>
+        <div class="card-title fr-text">Notre origine</div>
+        <div class="card-title en-text">Our origin</div>
+        <p class="card-body fr-text">
+          Tout a commencé pendant des nuits de garde, entre deux tournées de soins, avec une question : « Comment faire comprendre aux gens ce que je vis chaque jour ? » La réponse est venue naturellement — créer un jeu. Des mois de code, de tests et de passion plus tard, Jeux-Infirnaa-Games était né.
+        </p>
+        <p class="card-body en-text">
+          It all started during night shifts, between rounds of care, with one question: "How do I help people understand what I live every day?" The answer came naturally — make a game. Months of code, testing, and passion later, Jeux-Infirnaa-Games was born.
+        </p>
+      </div>
+
+      <div class="studio-card reveal" style="transition-delay:0.15s">
+        <div class="card-icon">🎯</div>
+        <div class="card-title fr-text">Notre mission</div>
+        <div class="card-title en-text">Our mission</div>
+        <p class="card-body fr-text">
+          Valoriser la profession infirmière à travers le jeu vidéo. Nous croyons que l'éducation peut être ludique, que l'empathie peut se développer par l'expérience, et que chaque joueur qui termine notre jeu ressortira avec un profond respect pour les professionnels de la santé.
+        </p>
+        <p class="card-body en-text">
+          To celebrate the nursing profession through video games. We believe education can be fun, that empathy can be built through experience, and that every player who finishes our game will come away with a deep respect for healthcare professionals.
+        </p>
+      </div>
+
+      <div class="studio-card reveal" style="transition-delay:0.3s">
+        <div class="card-icon">⚡</div>
+        <div class="card-title fr-text">Ce qui nous rend uniques</div>
+        <div class="card-title en-text">What makes us unique</div>
+        <p class="card-body fr-text">
+          Nous ne sommes pas des développeurs qui font semblant de comprendre les soins — nous les avons vécus de l'intérieur. Chaque mécanisme de jeu, chaque scénario, chaque détail clinique est validé par une expérience infirmière réelle. L'authenticité est notre signature.
+        </p>
+        <p class="card-body en-text">
+          We are not developers pretending to understand healthcare — we've lived it from the inside. Every game mechanic, every scenario, every clinical detail is validated by real nursing experience. Authenticity is our signature.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TEAM ══════════════ -->
+<section id="team">
+  <div class="section-inner" style="text-align:center">
+    <p class="section-label reveal">
+      <span class="fr-text">L'équipe</span>
+      <span class="en-text">The team</span>
+    </p>
+    <h2 class="section-title reveal">
+      <span class="fr-text">La personne <span style="color:var(--cyan)">derrière</span> le jeu</span>
+      <span class="en-text">The person <span style="color:var(--cyan)">behind</span> the game</span>
+    </h2>
+    <div class="divider reveal" style="margin:0 auto 0"></div>
+
+    <div class="team-card reveal">
+      <!-- Replace the emoji below with: <img src="images/founder.jpg" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--green);"> -->
+      <div class="team-avatar">👨‍⚕️</div>
+      <div class="team-name fr-text">Le Fondateur</div>
+      <div class="team-name en-text">The Founder</div>
+      <div class="team-role fr-text">Infirmier · Développeur Full-Stack · Game Designer</div>
+      <div class="team-role en-text">Nurse · Full-Stack Developer · Game Designer</div>
+      <p class="team-bio fr-text">
+        Avec des années d'expérience dans les soins infirmiers et une passion autodidacte pour le développement logiciel, notre fondateur est la preuve vivante que la créativité n'a pas de frontières. Le jour, il soigne ses patients avec dévouement. La nuit, il code des univers où d'autres peuvent vivre ces mêmes expériences. Sa double expertise lui permet de créer des simulations d'une précision et d'une authenticité inégalées dans l'industrie du jeu vidéo éducatif.
+      </p>
+      <p class="team-bio en-text">
+        With years of experience in nursing and a self-taught passion for software development, our founder is living proof that creativity has no boundaries. By day, he cares for his patients with dedication. By night, he codes worlds where others can live those same experiences. His dual expertise allows him to create simulations of unmatched precision and authenticity in the educational gaming industry.
+      </p>
+      <div class="badge-row">
+        <span class="badge badge-blue fr-text">Soins intensifs</span>
+        <span class="badge badge-blue en-text">Intensive care</span>
+        <span class="badge badge-green">React · Node.js</span>
+        <span class="badge badge-blue">Game Design</span>
+        <span class="badge badge-green fr-text">Bilingue FR/EN</span>
+        <span class="badge badge-green en-text">Bilingual FR/EN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CONTACT ══════════════ -->
+<section id="contact">
+  <div class="contact-inner">
+    <p class="section-label reveal">
+      <span class="fr-text">Restez connectés</span>
+      <span class="en-text">Stay connected</span>
+    </p>
+    <h2 class="section-title reveal">
+      <span class="fr-text">Le jeu arrive <span style="color:var(--green)">bientôt</span></span>
+      <span class="en-text">The game is coming <span style="color:var(--green)">soon</span></span>
+    </h2>
+    <p class="reveal fr-text">
+      Nous travaillons dur pour vous offrir une expérience inoubliable. Suivez notre progression et soyez les premiers à jouer à Infirmier Simulator sur jeux-infirnaa-games.online.
+    </p>
+    <p class="reveal en-text">
+      We're working hard to bring you an unforgettable experience. Follow our progress and be the first to play Nurse Simulator at jeux-infirnaa-games.online.
+    </p>
+    <a href="https://www.jeux-infirnaa-games.online" class="contact-url reveal" target="_blank">
+      www.jeux-infirnaa-games.online
+    </a>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <span class="fr-text">© 2026 <span>Jeux-Infirnaa-Games</span> · Fait avec ❤️ et ☕ par un infirmier développeur</span>
+  <span class="en-text">© 2026 <span>Jeux-Infirnaa-Games</span> · Made with ❤️ and ☕ by a nurse developer</span>
+</footer>
+
+<script>
+  // ── Language toggle ──
+  function setLang(lang) {
+    document.body.classList.toggle('en', lang === 'en');
+    document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+  }
+
+  // ── Scroll reveal ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
